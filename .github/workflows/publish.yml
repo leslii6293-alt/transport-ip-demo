@@ -21,6 +21,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Download website package
         run: |
           curl --fail --location --retry 5 --retry-delay 3 \
@@ -29,6 +32,8 @@ jobs:
           mkdir -p site
           unzip -q /tmp/publisher-ip-offline.zip -d site
           test -s site/index.html
+          mkdir -p site/report
+          cp report/index.html site/report/index.html
           touch site/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
