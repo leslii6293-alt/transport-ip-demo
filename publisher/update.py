@@ -50,3 +50,38 @@ html+='''</div><dialog id="safety-view" aria-labelledby="safe-title"><form metho
 function show(k){let n=d.querySelector('strong').textContent;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===k));pic.src=k===3?'./safety/'+role+'.webp?v=uniform':'./safety/designs/'+role+'-'+k+'.webp?v=uniform';pic.alt=n+tabs[k].textContent;d.querySelector('a').href=pic.src;d.querySelector('p').textContent=['正视图　／　侧视图　／　背视图',scene[role],products[role]+'（设计效果图）',n][k]}
 tabs.forEach((b,k)=>b.onclick=()=>show(k));document.querySelectorAll('.safety-list article').forEach((a,i)=>a.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{role=i;d.querySelector('strong').textContent=a.querySelector('img').alt;show(j?0:1);d.showModal()}));d.onclick=e=>{if(e.target===d)d.close()}})()</script>'''
 p.write_text(s.replace('<section id="reading-shelf"',html+'<section id="reading-shelf"',1))
+
+# Separate, script-free destinations for printed QR codes.
+import json,re
+from html import escape
+def dataset(key):
+ return json.loads(re.search('id="'+key+'"[^>]*>(.*?)</script>',s,re.S)[1])
+def asset(path):
+ return '../'+path.removeprefix('./') if path.startswith('./') else path
+style="""*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#102b4c;font:16px/1.6 system-ui,sans-serif}main{margin:auto;width:min(96%,980px);padding:0 9px 30px}header{padding:20px 0 12px;color:#31547a;font-weight:600}h1{font-size:clamp(25px,5vw,35px);margin:2px 0 14px;color:#0b356d}a{color:#1452ac;text-decoration:none}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}nav a,article{background:white;border:1px solid #dce5f2;border-radius:15px;overflow:hidden}nav a{text-align:center;padding-bottom:9px;font-size:14px}nav b{font-size:18px;display:block}nav img{display:block;width:100%;height:clamp(126px,24vw,240px);object-fit:contain;background:linear-gradient(#deefff,#f6faff);margin-bottom:6px}article{margin:22px 0;padding:16px;scroll-margin-top:10px}article:target{border-color:#3274d8}h2{font-size:21px;margin:0}h2 small{display:block;color:#507294;font-size:15px}p{margin:8px 0 16px}figure{margin:0;text-align:center}figure img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;border-radius:10px}figcaption{padding:6px 0 15px;color:#486486;font-size:14px}footer{display:flex;flex-wrap:wrap;gap:15px;justify-content:space-between}article>a,footer a{display:inline-block;padding:9px 12px;background:#eaf2ff;border-radius:9px;font-weight:600}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){nav{grid-template-columns:1fr 1fr}.pair{display:block}article{padding:12px}}"""
+def page(slug,title,rows):
+ dest=root/slug;dest.mkdir(exist_ok=True)
+ cards=body=''
+ for i,(name,category,desc,icon,images) in enumerate(rows):
+  cards+=f'<a href="#role{i}"><img src="{icon}" alt=""><b>{name}</b>{category} ›</a>'
+  body+=f'<article id="role{i}"><h2>{name}<small>{category}</small></h2><p>{escape(desc)}</p>'
+  for j,(u,label) in enumerate(images):
+   if j==1:body+='<div class="pair">'
+   body+=f'<figure><a href="{u}"><img loading="lazy" src="{u}" alt="{name} · {label}"></a><figcaption>{label}</figcaption></figure>'
+  if len(images)>1:body+='</div>'
+  body+='<a href="#top">↑ 返回分类</a></article>'
+ other='<a href="../ip/">出版社IP</a>' if slug=='safety' else '<a href="../safety/">交通安全IP</a>'
+ (dest/'index.html').write_text(f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · 人民交通出版社</title><style>{style}</style><main id="top"><header>人民交通出版社</header><h1>{title}</h1><nav>{cards}</nav><p>点击角色查看介绍、三视图和文创设计，点击图片查看大图。</p>{body}<footer>{other}<a href="../">知识导览首页</a><a href="../report/">调研报告</a></footer></main></html>')
+rows=[]
+for i,(name,cat,desc) in enumerate(re.findall(r'<h3>([^<]+)<span[^>]*>([^<]+)</span></h3><p>([^<]+)</p>',html)):
+ rows.append((name,cat,desc,f'{i}.webp?v=uniform',[(f'designs/{i}-{k}.webp?v=uniform',label) for k,label in [(1,'应用场景'),(0,'角色三视图'),(2,'文创设计')]]))
+assert len(rows)==4
+page('safety','交通安全IP · 小安家族',rows)
+portraits=dataset('role-portraits');turn=dataset('turn-data')
+rows=[]
+for cat,name in [('出版社主IP','交小知')]+[(g['name'],g['roles'][0][1]) for g in dataset('catalog-data')]:
+ info=portraits.get(name,{'src':'./role-designs/guide-page/guide-foreground.webp?v=bookroad','intro':'交小知为读者导览交通图书、课程与行业知识，串联五个专业领域的学习资源。'})
+ rows.append((name,cat,info['intro'],asset(info['src']),[(asset(turn[name]['image']),'三视图与文创设计')]))
+page('ip','出版社IP · 专业导览',rows)
+legacy="""<script>if(location.hash==='#traffic-safety')location.replace('./safety/');else if(location.hash==='#identity')location.replace('./ip/')</script>"""
+p.write_text(p.read_text().replace('<head>','<head>'+legacy,1).replace('href="#traffic-safety"','href="./safety/"',1))
