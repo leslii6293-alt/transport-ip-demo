@@ -34,6 +34,7 @@ jobs:
           test -s site/index.html
           mkdir -p site/report
           cp report/index.html site/report/index.html
+          python3 publisher/update.py site
           touch site/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
