@@ -28,7 +28,7 @@ html="""<style>
 @media(max-width:920px){.safety-list{grid-template-columns:repeat(2,minmax(0,1fr))}.head nav{overflow-x:auto;white-space:nowrap;max-width:100%}.safety-list img{height:190px}}
 @media(max-width:520px){.safety-list{gap:9px}.safety-list h3{font-size:15px;margin:12px 9px 6px}.safety-list p{font-size:13px;margin:0 9px 14px}.safety-list img{height:155px}}
 </style><section id="traffic-safety"><div class="section-head"><h2>交通安全IP</h2><p>从施工现场到运输一线，认识四位交通安全讲解员。</p></div><div class="safety-list">"""
-for i,(n,c,t) in enumerate([('交通安全主IP','d8eaff','以盾牌为标志，串联安全知识导读、事故案例讲解和风险辨识练习。'),('公路建设安全IP','ffebc3','戴黄色安全帽，手持交通锥，讲解施工区布设和作业现场防护。'),('道路运输安全IP','ddf4ec','以方向盘和反光背心为标志，介绍出车检查、疲劳驾驶预防和行车风险。'),('水运港口安全IP','d7efff','佩戴船锚帽徽和救生衣，讲解临水作业、码头装卸和水上救生。')]):
- html+=f'<article style="--wash:#{c}"><button type="button" aria-label="放大{n}"><img src="./safety/{i}.webp" alt="{n}"></button><h3>{n}</h3><p>{t}</p></article>'
+for i,(n,c,t) in enumerate([('交通安全主IP','d8eaff','额前的航线、铁路与水路相互连接，手持盾牌，讲解不同出行场景中的安全风险。'),('公路建设安全IP','ffebc3','戴黄色安全帽，手持交通锥，讲解施工区布设和作业现场防护。'),('道路运输安全IP','ddf4ec','以方向盘和反光背心为标志，介绍出车检查、疲劳驾驶预防和行车风险。'),('水运港口安全IP','d7efff','佩戴船锚帽徽和救生衣，讲解临水作业、码头装卸和水上救生。')]):
+ html+=f'<article style="--wash:#{c}"><button type="button" aria-label="放大{n}"><img src="./safety/{i}.webp{"?v=network" if i==0 else ""}" alt="{n}"></button><h3>{n}</h3><p>{t}</p></article>'
 html+='''</div><dialog id="safety-view"><strong></strong><img alt=""><form method="dialog"><button>关闭</button></form></dialog></section><script>(()=>{const d=document.querySelector('#safety-view');document.querySelectorAll('.safety-list button').forEach(b=>b.onclick=()=>{const i=b.querySelector('img');d.querySelector('img').src=i.src;d.querySelector('strong').textContent=i.alt;d.showModal()});d.onclick=e=>{if(e.target===d)d.close()}})()</script>'''
 p.write_text(s.replace('<section id="reading-shelf"',html+'<section id="reading-shelf"',1))
